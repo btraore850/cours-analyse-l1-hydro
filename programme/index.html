@@ -8,6 +8,32 @@ layout: null
 <meta name="description" content="Programme et organisation — Analyse MTH 1101, Licence 1 en Hydrologie, Université de N’Zérékoré.">
 <title>Programme et organisation | Analyse L1 Hydrologie — UNZ</title>
 <link rel="stylesheet" href="../assets/sections.css">
+<script>
+/* Actualisation pédagogique : uniquement les pages publiques du cours. */
+(function(){
+"use strict";
+const key="_maj", stamp=String(Date.now()), origin=location.origin, base="/"+"cours-analyse-l1-hydro"+"/";
+const page=new URL(location.href), age=Date.now()-Number(page.searchParams.get(key)||0);
+function fresh(url){const u=new URL(url,location.href);u.searchParams.set(key,String(Date.now()));return u;}
+if(/^https?:$/.test(location.protocol)&&navigator.onLine!==false&&(!page.searchParams.has(key)||age>30000||age<0)){location.replace(fresh(page));}
+const nativeFetch=window.fetch.bind(window);
+window.fetch=function(input,options){
+ const raw=typeof input==="string"||input instanceof URL?input:null;
+ if(raw!==null){const u=new URL(raw,location.href);
+ if(u.origin===origin&&u.pathname.startsWith(base)&&/(?:\/documents-manifest|\/videos|\/audios)\.json$/.test(u.pathname)){
+ u.searchParams.set(key,stamp);return nativeFetch(u,{...options,cache:"no-store"});
+ }}
+ return nativeFetch(input,options);
+};
+function updateLink(event){const a=event.target.closest&&event.target.closest("a[href]");if(!a||navigator.onLine===false)return;const u=new URL(a.href,location.href);
+ if(u.origin!==origin||!u.pathname.startsWith(base)||u.pathname.startsWith(base+"evaluation/")||u.pathname===base+"evaluation")return;
+ if(u.pathname===page.pathname&&u.hash)return;
+ if(u.pathname.endsWith("/")||/\.(?:html|pdf|docx?|pptx?|xlsx?|ods|odt|odp|csv|zip|r|py|tex|ipynb|rmd|qmd)$/i.test(u.pathname))a.href=fresh(u).href;
+}
+document.addEventListener("click",updateLink,true);document.addEventListener("auxclick",updateLink,true);
+window.addEventListener("pageshow",e=>{if(e.persisted&&navigator.onLine!==false)location.replace(fresh(location.href));});
+})();
+</script>
 </head>
 <body>
 <header><div class="wrap"><div class="brand">

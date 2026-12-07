@@ -1,8 +1,8 @@
 ---
 layout: null
 ---
-{%- assign folders = 'cours,presentations,td,corriges,tp,applications-hydrologie' | split: ',' -%}
-{%- assign extensions = '.pdf,.docx,.pptx,.xlsx,.zip,.r,.py,.tex,.ipynb' | split: ',' -%}
+{%- assign folders = 'cours,presentations,td,corriges,tp,applications-hydrologie,bibliographie' | split: ',' -%}
+{%- assign extensions = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.ods,.odt,.odp,.csv,.zip,.r,.py,.tex,.ipynb,.rmd,.qmd' | split: ',' -%}
 {%- assign files = site.static_files | sort: 'path' -%}
 [
 {%- assign first = true -%}
