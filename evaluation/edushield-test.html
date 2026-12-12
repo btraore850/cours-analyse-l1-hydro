@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EduShield Lite V0.1 — Banc d'essai</title>
+<style>body{font:16px system-ui;max-width:38rem;margin:2rem auto;padding:1rem}button{padding:.8rem;margin:.4rem}#question{padding:2rem;background:#eef5ff;color:#123}#question.masked{background:#000;color:#fff}#question.masked span{visibility:hidden}</style>
+<h1>EduShield Lite V0.1</h1><p>Prototype indépendant, sans caméra, sans collecte de données. Un signal de proximité ne prouve pas la présence d'un téléphone.</p><button id="start">Tester le capteur</button><button id="stop">Arrêter</button><p id="status" role="status">Inactif</p><div id="question"><span>Question fictive : 2 + 2 = ?</span></div><p>Chronomètre : <output id="clock">0</output> s</p><button id="near">Simuler proximité</button><button id="far">Simuler éloignement</button>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let active=false, watchdog=null, started=Date.now();
+function mask(near){el('question').classList.toggle('masked',near===true);}
+function clear(){clearTimeout(watchdog);mask(false);}
+function stop(){active=false;window.removeEventListener('userproximity',onUser);window.removeEventListener('deviceproximity',onDevice);clear();el('status').textContent='Inactif';}
+function signal(near){if(!active)return;clearTimeout(watchdog);mask(near);el('status').textContent=near?'Proximité signalée (objet non identifié)':'Signal éloigné';if(near)watchdog=setTimeout(()=>{mask(false);el('status').textContent='Signal expiré : affichage rétabli';},3000);}
+function onUser(e){if(typeof e.near==='boolean')signal(e.near);}
+function onDevice(e){if(Number.isFinite(e.value)&&Number.isFinite(e.max)&&e.max>0)signal(e.value<e.max);}
+el('start').onclick=()=>{stop();if(!('onuserproximity' in window)&&!('ondeviceproximity' in window)){el('status').textContent='Capteur non exposé par ce navigateur';return;}active=true;window.addEventListener('userproximity',onUser);window.addEventListener('deviceproximity',onDevice);el('status').textContent='En attente de signal réel';};
+el('stop').onclick=stop;el('near').onclick=()=>{stop();mask(true);el('status').textContent='Simulation uniquement';watchdog=setTimeout(clear,3000);};el('far').onclick=()=>{stop();el('status').textContent='Simulation : éloignement';};window.addEventListener('pagehide',stop);setInterval(()=>el('clock').value=Math.floor((Date.now()-started)/1000),1000);
+</script></html>
