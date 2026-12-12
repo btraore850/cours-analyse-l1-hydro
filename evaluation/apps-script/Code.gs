@@ -44,7 +44,8 @@ function doGet(e) {
 }
 function include_(name) {return HtmlService.createHtmlOutputFromFile(name).getContent();}
 function prop_(name) {const value=PropertiesService.getScriptProperties().getProperty(name);if(!value)throw new Error('Configuration manquante : '+name);return value;}
-function db_() {return SpreadsheetApp.openById(prop_('SPREADSHEET_ID'));}
+let eduLiteDbHandle_;
+function db_() {if(!eduLiteDbHandle_)eduLiteDbHandle_=SpreadsheetApp.openById(prop_('SPREADSHEET_ID'));return eduLiteDbHandle_;}
 function tab_(name) {const tab=db_().getSheetByName(name);if(!tab)throw new Error('Feuille manquante : '+name);return tab;}
 function records_(name) {const values=tab_(name).getDataRange().getValues();if(values.length<2)return [];const header=values[0].map(String);return values.slice(1).map((row,i)=>{const item={_row:i+2};header.forEach((h,j)=>item[h]=row[j]);return item;}).filter(x=>String(x[header[0]]||'').trim());}
 function find_(name,id,key) {return records_(name).find(x=>String(x[key])===String(id));}
